@@ -1,0 +1,106 @@
+{
+  "usuario": "@calev543",
+  "portada": {
+    "kicker": "GUARDA ESTO",
+    "titulo": [
+      "10 webs tan potentes que parecen ilegales"
+    ],
+    "resaltar": [
+      "potentes",
+      "ilegales"
+    ],
+    "sub": "Todas gratis. Desliza →"
+  },
+  "sitios": [
+    {
+      "id": "cobalt",
+      "url": "cobalt.tools",
+      "titulo": "Descarga cualquier vídeo",
+      "texto": "Pegas el enlace de TikTok, Instagram, X o YouTube y te lo bajas **sin marca de agua** y sin anuncios.",
+      "tag": "DESCARGAS",
+      "glifo": "⬇️"
+    },
+    {
+      "id": "quackr",
+      "url": "quackr.io",
+      "titulo": "Un número que no es el tuyo",
+      "texto": "Números de teléfono **temporales y gratis** para recibir SMS de verificación sin dar tu número real.",
+      "aviso": "Los números son públicos: nunca para cuentas importantes.",
+      "tag": "PRIVACIDAD",
+      "glifo": "📱"
+    },
+    {
+      "id": "photext",
+      "url": "photext.ai",
+      "titulo": "Edita el texto de una foto",
+      "texto": "Haces clic sobre cualquier texto de una imagen o captura y **lo cambias al instante**, sin Photoshop.",
+      "tag": "EDICIÓN",
+      "glifo": "✏️"
+    },
+    {
+      "id": "sobrief",
+      "url": "sobrief.com",
+      "titulo": "Un libro en 10 minutos",
+      "texto": "Resúmenes de **libros superventas** con audio incluido. Ideal para el gym o el camino.",
+      "tag": "APRENDER",
+      "glifo": "📚"
+    },
+    {
+      "id": "uselessweb",
+      "url": "theuselessweb.com",
+      "titulo": "El botón de lo random",
+      "texto": "Cada clic te manda a **una web rara e inútil** distinta. Cero productividad, pura curiosidad.",
+      "tag": "OCIO",
+      "glifo": "🎲"
+    },
+    {
+      "id": "privnote",
+      "url": "privnote.com",
+      "titulo": "Mensajes que se autodestruyen",
+      "texto": "Escribes una nota, se genera un enlace y **se borra sola en cuanto la leen**.",
+      "aviso": "Escribe la URL a mano: hay copias falsas.",
+      "tag": "PRIVACIDAD",
+      "glifo": "🔥"
+    },
+    {
+      "id": "tvgarden",
+      "url": "tv.garden",
+      "titulo": "La tele de todo el mundo",
+      "texto": "Un globo interactivo con **canales en directo de casi cualquier país**: noticias, deportes y más.",
+      "tag": "OCIO",
+      "glifo": "🌍"
+    },
+    {
+      "id": "fakeupdate",
+      "url": "fakeupdate.net",
+      "titulo": "La excusa perfecta",
+      "texto": "Pone tu pantalla en **una actualización falsa** de Windows, Mac o Linux a pantalla completa. Esc para salir.",
+      "tag": "TROLL",
+      "glifo": "💻"
+    },
+    {
+      "id": "perchance",
+      "url": "perchance.org",
+      "titulo": "Imágenes IA sin límite",
+      "texto": "Escribes lo que quieres y genera **imágenes con IA ilimitadas**, sin registrarte y gratis.",
+      "tag": "IA",
+      "glifo": "🎨"
+    },
+    {
+      "id": "radiogarden",
+      "url": "radio.garden",
+      "titulo": "Todas las radios del planeta",
+      "texto": "Giras el globo y escuchas **emisoras en directo** de cualquier ciudad del mundo. Adictivo.",
+      "tag": "OCIO",
+      "glifo": "📻"
+    }
+  ],
+  "cierre": {
+    "titulo": [
+      "¿Cuál vas a",
+      "probar primero?"
+    ],
+    "sub": "Comenta el número 👇",
+    "cta": "Sígueme para más"
+  }
+}
