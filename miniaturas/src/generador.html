@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Miniaturas Zeu Calev GG</title>
+<meta name="claude:search" content="Generador de miniaturas para YouTube estilo gaming: texto amarillo en diagonal con borde negro grueso y relieve, sobre un mapa oscuro con tinte azul. Se sube la captura del mapa, se escribe el título, se dibuja la ruta de rotación tocando la imagen y se exporta en 1280×720. Parecido a un editor de thumbnails tipo Photoshop o Canva, enfocado en videos de Warzone.">
+<style>
+@font-face{font-family:"ZC Title";src:url(data:font/woff2;base64,__A800__) format("woff2");font-weight:800}
+@font-face{font-family:"ZC Text";src:url(data:font/woff2;base64,__A600__) format("woff2");font-weight:600}
+:root{color-scheme:dark;--bg:#081226;--panel:#0f1d3a;--line:#22345c;--ink:#eef2fb;--dim:#9aa8c7;--y:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "ZC Text",system-ui,sans-serif;overflow-x:clip}
+header{max-width:1240px;margin:auto;padding:20px 16px 8px}
+h1{font:800 clamp(30px,5vw,46px)/1.05 "ZC Title",sans-serif;margin:0}
+header p{margin:6px 0 0;color:var(--dim);max-width:70ch}
+main{max-width:1240px;margin:auto;padding:8px 16px 40px;display:grid;gap:18px;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+.stage{position:sticky;top:8px}
+@media(max-width:900px){.stage{position:static}}
+canvas{width:100%;height:auto;display:block;border-radius:10px;touch-action:none;background:#000;box-shadow:0 10px 40px #0008}
+.modes{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:600 15px "ZC Text",sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+button[aria-pressed=true]{background:var(--y);color:#111;border-color:var(--y)}
+button.go{background:var(--y);color:#111;border-color:var(--y)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.hint{color:var(--dim);font-size:14px;margin:8px 0 0}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+section h2{font:800 20px/1.1 "ZC Title",sans-serif;margin:0}
+.side{display:grid;gap:14px}
+label{display:grid;gap:4px;font-size:14px;color:var(--dim)}
+input[type=text],select{font:16px "ZC Text",sans-serif;min-height:44px;padding:0 12px;border-radius:8px;border:1px solid var(--line);background:#0a1530;color:var(--ink)}
+input[type=range]{width:100%;accent-color:var(--y);min-height:28px}
+input[type=file]{font-size:14px;color:var(--dim)}
+.row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips button{min-height:36px;padding:0 12px;font-size:14px}
+.check{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.check input{width:20px;height:20px;accent-color:var(--y)}
+#out{display:none;gap:8px}
+#out img{width:100%;border-radius:8px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+<h1>Miniaturas estilo Zeu Calev GG</h1>
+<p>Sube la captura del mapa, escribe el título y toca la imagen para trazar la ruta. Usa *asteriscos* para poner una palabra en blanco.</p>
+</header>
+<main>
+<div class="stage">
+<canvas id="cv" width="1280" height="720" aria-label="Vista previa de la miniatura"></canvas>
+<div class="modes" role="group" aria-label="Qué mueves al arrastrar">
+<button data-mode="text" aria-pressed="true">Mover texto</button>
+<button data-mode="bg" aria-pressed="false">Mover fondo</button>
+<button data-mode="route" aria-pressed="false">Dibujar ruta</button>
+<button id="undo">Deshacer punto</button>
+<button id="clear">Borrar ruta</button>
+</div>
+<p class="hint" id="hint">Arrastra sobre la imagen para colocar el título.</p>
+</div>
+
+<div class="side">
+<section>
+<h2>Título</h2>
+<label>Línea 1<input type="text" id="l1" value="Rotación pro"></label>
+<label>Línea 2<input type="text" id="l2" value="desde *Chemical*"></label>
+<div class="chips" id="presets"></div>
+<div class="row">
+<label>Mayúsculas<select id="caps"><option value="up">MAYÚSCULAS</option><option value="as">Como lo escribo</option></select></label>
+<label>Color<select id="col"><option value="y">Amarillo</option><option value="w">Blanco</option><option value="r">Rojo</option><option value="c">Cian</option></select></label>
+</div>
+<label>Inclinación <input type="range" id="ang" min="-20" max="20" step="0.5" value="-7"></label>
+<label>Tamaño <input type="range" id="size" min="35" max="95" value="68"></label>
+<label>Borde negro <input type="range" id="stroke" min="0" max="40" value="22"></label>
+<label>Relieve 3D <input type="range" id="depth" min="0" max="30" value="12"></label>
+<label class="check"><input type="checkbox" id="block" checked> Bloque: ambas líneas del mismo ancho</label>
+</section>
+
+<section>
+<h2>Fondo</h2>
+<label>Captura del mapa (o cualquier imagen)<input type="file" id="file" accept="image/*"></label>
+<label>Zoom <input type="range" id="zoom" min="100" max="300" value="100"></label>
+<label>Brillo <input type="range" id="bright" min="30" max="130" value="85"></label>
+<label>Tinte azul <input type="range" id="tint" min="0" max="80" value="40"></label>
+<label>Sombra detrás del texto <input type="range" id="spot" min="0" max="90" value="55"></label>
+</section>
+
+<section>
+<h2>Marca</h2>
+<label class="check"><input type="checkbox" id="brandOn" checked> Mostrar nombre del canal</label>
+<label>Nombre<input type="text" id="brand" value="ZEU CALEV GG"></label>
+<label>Etiqueta esquina (vacío = sin etiqueta)<input type="text" id="tag" value="WARZONE"></label>
+</section>
+
+<section>
+<h2>Exportar</h2>
+<div class="chips">
+<button class="go" id="png">PNG 1280×720</button>
+<button id="jpg">JPG 1920×1080</button>
+</div>
+<div id="out"><p class="hint" id="outmsg">Mantén presionada la imagen para guardarla.</p><img id="outimg" alt="Miniatura exportada"></div>
+</section>
+</div>
+</main>
+
+<script>
+{
+const W = 1280, H = 720;
+const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+const $ = id => document.getElementById(id);
+const fields = ['l1','l2','caps','col','ang','size','stroke','depth','block','zoom','bright','tint','spot','brandOn','brand','tag'];
+const COLORS = {
+  y: ['#fff27a', '#ffd21f', '#ffb800'],
+  w: ['#ffffff', '#f4f6ff', '#c9d3ea'],
+  r: ['#ff8a7a', '#ff3b30', '#c8121e'],
+  c: ['#b8fbff', '#35e3ff', '#00a6d6']
+};
+const PRESETS = [
+  ['Chemical', 'Rotación pro', 'desde *Chemical*'],
+  ['Headquarters', 'Rotación pro', '*Headquarters*'],
+  ['Harbor', 'Rotación pro', 'desde *Harbor*'],
+  ['Zodiac', 'Rotación en', 'mapa *Zodiac*'],
+  ['Wallhacks', 'Su puntería', 'los *delata*']
+];
+
+let state = { mode: 'text', pos: { x: 470, y: 400 }, bgOff: { x: 0, y: 0 }, route: [{x:1010,y:610},{x:1080,y:470},{x:1010,y:330},{x:1120,y:190}] };
+let bgImg = null;
+
+const val = id => { const e = $(id); return e.type === 'checkbox' ? e.checked : e.value; };
+
+/* ---------- Fondo de muestra: mapa táctico procedural ---------- */
+const sample = document.createElement('canvas');
+sample.width = W; sample.height = H;
+{
+  const g = sample.getContext('2d');
+  let s = 7; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647;
+  g.fillStyle = '#0b1424'; g.fillRect(0, 0, W, H);
+  for (let i = 0; i < 4000; i++) { g.fillStyle = `rgba(40,70,110,${rnd() * 0.08})`; g.fillRect(rnd() * W, rnd() * H, 3, 3); }
+  g.beginPath();
+  for (let a = 0; a <= 64; a++) {
+    const t = a / 64 * Math.PI * 2, r = 1 + 0.18 * Math.sin(t * 3 + 1) + 0.1 * Math.sin(t * 7);
+    g.lineTo(700 + Math.cos(t) * 430 * r, 360 + Math.sin(t) * 280 * r);
+  }
+  g.closePath(); g.fillStyle = '#3a4250'; g.fill();
+  g.save(); g.clip();
+  for (let i = 0; i < 700; i++) {
+    const x = 220 + rnd() * 980, y = 40 + rnd() * 640, w = 8 + rnd() * 46, h = 8 + rnd() * 40;
+    const c = 70 + rnd() * 90 | 0;
+    g.fillStyle = `rgb(${c},${c + 6},${c + 14})`;
+    g.save(); g.translate(x, y); g.rotate((rnd() < .5 ? 0 : .35)); g.fillRect(-w / 2, -h / 2, w, h);
+    g.fillStyle = 'rgba(0,0,0,.35)'; g.fillRect(-w / 2 + 3, h / 2, w, 4); g.restore();
+  }
+  g.strokeStyle = '#262c36'; g.lineWidth = 9;
+  for (let i = 0; i < 9; i++) { g.beginPath(); g.moveTo(200 + rnd() * 900, 0); g.bezierCurveTo(rnd() * W, rnd() * H, rnd() * W, rnd() * H, 200 + rnd() * 900, H); g.stroke(); }
+  g.restore();
+}
+
+/* ---------- Grano ---------- */
+const grain = document.createElement('canvas');
+grain.width = grain.height = 256;
+{
+  const g = grain.getContext('2d'), d = g.createImageData(256, 256);
+  for (let i = 0; i < d.data.length; i += 4) { const v = Math.random() * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255; }
+  g.putImageData(d, 0, 0);
+}
+
+/* ---------- Texto ---------- */
+function parse(line) {
+  const caps = val('caps') === 'up';
+  return line.split(/(\*[^*]+\*)/).filter(Boolean).map(p => {
+    const hi = p.startsWith('*') && p.endsWith('*') && p.length > 2;
+    let t = hi ? p.slice(1, -1) : p;
+    if (caps) t = t.toLocaleUpperCase('es');
+    return { t, hi };
+  });
+}
+const font = px => `800 ${px}px "ZC Title", sans-serif`;
+function measure(segs, px) { ctx.font = font(px); return segs.reduce((a, s) => a + ctx.measureText(s.t).width, 0); }
+
+function layout() {
+  const lines = [val('l1'), val('l2')].map(l => l.trim()).filter(Boolean).map(parse);
+  if (!lines.length) return [];
+  const target = W * val('size') / 100;
+  const block = val('block');
+  let sizes = lines.map(segs => target / (measure(segs, 100) / 100));
+  if (!block) { const m = Math.min(...sizes); sizes = sizes.map(() => m); }
+  const min = Math.min(...sizes);
+  sizes = sizes.map(s => Math.min(s, min * 1.7, 260));
+  return lines.map((segs, i) => ({ segs, px: sizes[i], w: measure(segs, sizes[i]) }));
+}
+
+function drawText(g, k) {
+  const L = layout(); if (!L.length) return null;
+  const caps = val('caps') === 'up';
+  const lh = L.map(l => l.px * (caps ? 0.86 : 1.0));
+  const total = lh.reduce((a, b) => a + b, 0);
+  const stroke = +val('stroke') / 100, depth = +val('depth');
+  const ang = +val('ang') * Math.PI / 180;
+  const [c0, c1, c2] = COLORS[val('col')];
+  const hiFill = val('col') === 'w' ? COLORS.y : COLORS.w;
+
+  g.save();
+  g.translate(state.pos.x * k, state.pos.y * k);
+  g.rotate(ang);
+  g.scale(k, k);
+  g.textBaseline = 'alphabetic'; g.lineJoin = 'round'; g.miterLimit = 2;
+
+  let y = -total / 2;
+  const rows = L.map((l, i) => { y += lh[i]; const r = { ...l, y: y - (caps ? l.px * 0.06 : l.px * 0.2) }; return r; });
+
+  const each = fn => rows.forEach(r => {
+    g.font = font(r.px);
+    let x = -r.w / 2;
+    r.segs.forEach(s => { fn(r, s, x); x += g.measureText(s.t).width; });
+  });
+
+  // 1. sombra suave
+  g.save();
+  g.shadowColor = 'rgba(0,0,0,.75)'; g.shadowBlur = 40 * k; g.shadowOffsetY = 14 * k;
+  g.fillStyle = '#000';
+  each((r, s, x) => { g.lineWidth = r.px * stroke + depth; g.strokeStyle = '#000'; g.strokeText(s.t, x + depth * .6, r.y + depth); });
+  g.restore();
+
+  // 2. relieve 3D (extrusión)
+  for (let d = depth; d > 0; d -= 1) {
+    each((r, s, x) => {
+      g.lineWidth = r.px * stroke; g.strokeStyle = d === depth ? '#000' : '#05070d';
+      g.strokeText(s.t, x + d * .6, r.y + d);
+      g.fillStyle = '#05070d'; g.fillText(s.t, x + d * .6, r.y + d);
+    });
+  }
+
+  // 3. borde negro principal
+  each((r, s, x) => { g.lineWidth = r.px * stroke; g.strokeStyle = '#000'; g.strokeText(s.t, x, r.y); });
+
+  // 4. relleno con degradado
+  each((r, s, x) => {
+    const top = r.y - r.px * 0.72, cols = s.hi ? hiFill : [c0, c1, c2];
+    const gr = g.createLinearGradient(0, top, 0, r.y);
+    gr.addColorStop(0, cols[0]); gr.addColorStop(0.45, cols[1]); gr.addColorStop(1, cols[2]);
+    g.fillStyle = gr; g.fillText(s.t, x, r.y);
+  });
+
+  g.restore();
+  return { total, w: Math.max(...L.map(l => l.w)) };
+}
+
+/* ---------- Ruta ---------- */
+function drawRoute(g, k) {
+  const p = state.route.map(q => ({ x: q.x * k, y: q.y * k }));
+  if (!p.length) return;
+  const path = () => {
+    g.beginPath(); g.moveTo(p[0].x, p[0].y);
+    for (let i = 1; i < p.length - 1; i++) { const m = { x: (p[i].x + p[i + 1].x) / 2, y: (p[i].y + p[i + 1].y) / 2 }; g.quadraticCurveTo(p[i].x, p[i].y, m.x, m.y); }
+    if (p.length > 1) g.lineTo(p[p.length - 1].x, p[p.length - 1].y);
+  };
+  g.save(); g.lineCap = 'round'; g.lineJoin = 'round';
+  if (p.length > 1) {
+    g.shadowColor = 'rgba(255,210,31,.7)'; g.shadowBlur = 26 * k;
+    path(); g.strokeStyle = '#000'; g.lineWidth = 22 * k; g.stroke();
+    g.shadowBlur = 0;
+    path(); g.strokeStyle = '#ffd21f'; g.lineWidth = 11 * k; g.stroke();
+    path(); g.strokeStyle = 'rgba(0,0,0,.55)'; g.lineWidth = 3 * k; g.setLineDash([14 * k, 16 * k]); g.stroke(); g.setLineDash([]);
+    // flecha
+    const a = p[p.length - 1], b = p[p.length - 2], t = Math.atan2(a.y - b.y, a.x - b.x);
+    g.save(); g.translate(a.x, a.y); g.rotate(t);
+    g.beginPath(); g.moveTo(26 * k, 0); g.lineTo(-16 * k, -22 * k); g.lineTo(-8 * k, 0); g.lineTo(-16 * k, 22 * k); g.closePath();
+    g.lineWidth = 7 * k; g.strokeStyle = '#000'; g.stroke(); g.fillStyle = '#ffd21f'; g.fill();
+    g.restore();
+  }
+  // punto de inicio
+  const s = p[0];
+  g.beginPath(); g.arc(s.x, s.y, 17 * k, 0, 7); g.fillStyle = '#fff'; g.fill(); g.lineWidth = 7 * k; g.strokeStyle = '#000'; g.stroke();
+  g.beginPath(); g.arc(s.x, s.y, 6 * k, 0, 7); g.fillStyle = '#000'; g.fill();
+  if (p.length > 1) {
+    const e = p[p.length - 1];
+    for (const [r, a] of [[46, .9], [66, .45]]) { g.beginPath(); g.arc(e.x, e.y, r * k, 0, 7); g.strokeStyle = `rgba(255,210,31,${a})`; g.lineWidth = 5 * k; g.stroke(); }
+  }
+  g.restore();
+}
+
+/* ---------- Marca ---------- */
+function pill(g, k, text, x, y, alignRight, fillCol, txtCol, size) {
+  g.save(); g.scale(k, k);
+  g.font = `800 ${size}px "ZC Title", sans-serif`;
+  const w = g.measureText(text).width + size * 1.1, h = size * 1.55;
+  const x0 = alignRight ? x - w : x;
+  g.shadowColor = 'rgba(0,0,0,.6)'; g.shadowBlur = 18; g.shadowOffsetY = 6;
+  g.beginPath(); g.roundRect(x0, y, w, h, 8); g.fillStyle = fillCol; g.fill();
+  g.shadowColor = 'transparent';
+  g.lineWidth = 4; g.strokeStyle = '#000'; g.stroke();
+  g.fillStyle = txtCol; g.textBaseline = 'middle'; g.fillText(text, x0 + size * .55, y + h / 2 + 1);
+  g.restore();
+}
+
+/* ---------- Render ---------- */
+function render(g, w, h) {
+  const k = w / W;
+  g.save();
+  g.fillStyle = '#05080f'; g.fillRect(0, 0, w, h);
+  // fondo con zoom y desplazamiento
+  const img = bgImg || sample;
+  const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height;
+  const z = val('zoom') / 100, cover = Math.max(w / iw, h / ih) * z;
+  const dw = iw * cover, dh = ih * cover;
+  const dx = (w - dw) / 2 + state.bgOff.x * k, dy = (h - dh) / 2 + state.bgOff.y * k;
+  g.filter = `saturate(.6) contrast(1.18) brightness(${val('bright') / 100})`;
+  g.drawImage(img, dx, dy, dw, dh);
+  g.filter = 'none';
+  // tinte azul de marca
+  g.globalCompositeOperation = 'multiply';
+  g.fillStyle = `rgba(40,80,190,${val('tint') / 100})`; g.fillRect(0, 0, w, h);
+  g.globalCompositeOperation = 'source-over';
+  // viñeta
+  const vg = g.createRadialGradient(w / 2, h / 2, h * .35, w / 2, h / 2, w * .75);
+  vg.addColorStop(0, 'rgba(0,0,0,0)'); vg.addColorStop(1, 'rgba(0,0,0,.65)');
+  g.fillStyle = vg; g.fillRect(0, 0, w, h);
+  // sombra detrás del texto
+  const sp = g.createRadialGradient(state.pos.x * k, state.pos.y * k, 0, state.pos.x * k, state.pos.y * k, 560 * k);
+  sp.addColorStop(0, `rgba(0,0,0,${val('spot') / 100})`); sp.addColorStop(1, 'rgba(0,0,0,0)');
+  g.fillStyle = sp; g.fillRect(0, 0, w, h);
+
+  drawRoute(g, k);
+  drawText(g, k);
+
+  // grano
+  g.globalAlpha = .07; g.globalCompositeOperation = 'overlay';
+  g.fillStyle = g.createPattern(grain, 'repeat'); g.fillRect(0, 0, w, h);
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+
+  if (val('brandOn') && val('brand').trim()) pill(g, k, val('brand').trim(), 34, 30, false, '#0d1b3d', '#ffffff', 30);
+  if (val('tag').trim()) pill(g, k, val('tag').trim().toLocaleUpperCase('es'), W - 34, 30, true, '#ffd21f', '#000000', 30);
+  g.restore();
+}
+
+let raf = 0;
+const draw = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => { render(ctx, W, H); save(); }); };
+
+/* ---------- Interacción ---------- */
+const hints = { text: 'Arrastra sobre la imagen para colocar el título.', bg: 'Arrastra para mover el mapa. Usa Zoom para acercar.', route: 'Toca la imagen para añadir puntos a la ruta, del inicio al final.' };
+document.querySelectorAll('[data-mode]').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
+function setMode(m) {
+  state.mode = m;
+  document.querySelectorAll('[data-mode]').forEach(b => b.setAttribute('aria-pressed', b.dataset.mode === m));
+  $('hint').textContent = hints[m];
+}
+const pt = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+let drag = null;
+cv.addEventListener('pointerdown', e => {
+  const p = pt(e);
+  if (state.mode === 'route') { state.route.push({ x: Math.round(p.x), y: Math.round(p.y) }); draw(); return; }
+  cv.setPointerCapture(e.pointerId);
+  drag = { p, pos: { ...state.pos }, off: { ...state.bgOff } };
+});
+cv.addEventListener('pointermove', e => {
+  if (!drag) return;
+  const p = pt(e), dx = p.x - drag.p.x, dy = p.y - drag.p.y;
+  if (state.mode === 'text') state.pos = { x: drag.pos.x + dx, y: drag.pos.y + dy };
+  else state.bgOff = { x: drag.off.x + dx, y: drag.off.y + dy };
+  draw();
+});
+const end = () => drag = null;
+cv.addEventListener('pointerup', end); cv.addEventListener('pointercancel', end);
+$('undo').addEventListener('click', () => { state.route.pop(); draw(); });
+$('clear').addEventListener('click', () => { state.route = []; draw(); });
+
+$('presets').innerHTML = PRESETS.map((p, i) => `<button data-p="${i}">${p[0]}</button>`).join('');
+$('presets').addEventListener('click', e => { const i = e.target.dataset.p; if (i == null) return; $('l1').value = PRESETS[i][1]; $('l2').value = PRESETS[i][2]; draw(); });
+
+fields.forEach(id => $(id).addEventListener('input', draw));
+
+$('file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => { bgImg = img; state.bgOff = { x: 0, y: 0 }; draw(); };
+  img.src = URL.createObjectURL(f);
+});
+
+/* ---------- Exportar ---------- */
+let downloads = null;
+window.claude?.use?.('downloads').then(d => downloads = d).catch(() => {});
+async function exportAs(w, h, type, q, name) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  render(c.getContext('2d'), w, h);
+  const url = c.toDataURL(type, q);
+  $('out').style.display = 'grid'; $('outimg').src = url;
+  $('outmsg').textContent = 'Mantén presionada la imagen (o clic derecho) para guardarla.';
+  if (downloads) {
+    try {
+      const blob = await new Promise(r => c.toBlob(r, type, q));
+      await downloads.save({ filename: name, data: blob });
+      $('outmsg').textContent = 'Descarga enviada. También puedes mantener presionada la imagen para guardarla.';
+    } catch (err) { /* el usuario la canceló: queda la imagen */ }
+  }
+}
+const fname = ext => 'miniatura-' + (val('l2') || val('l1') || 'zeu').replace(/\*/g, '').trim().toLowerCase().replace(/[^a-z0-9áéíóúñ]+/gi, '-') + '.' + ext;
+$('png').addEventListener('click', () => exportAs(1280, 720, 'image/png', 1, fname('png')));
+$('jpg').addEventListener('click', () => exportAs(1920, 1080, 'image/jpeg', .93, fname('jpg')));
+
+/* ---------- Guardar estado entre recargas ---------- */
+const snap = () => ({ ...state, f: Object.fromEntries(fields.map(id => [id, val(id)])) });
+function save() { try { localStorage.setItem('zc-thumb', JSON.stringify(snap())); } catch (e) {} }
+function start(d) {
+  if (!d || !d.f) { try { d = JSON.parse(localStorage.getItem('zc-thumb') || 'null'); } catch (e) { d = null; } }
+  if (d && d.f) {
+    fields.forEach(id => { if (id in d.f) { const e = $(id); if (e.type === 'checkbox') e.checked = d.f[id]; else e.value = d.f[id]; } });
+    state = { ...state, pos: d.pos || state.pos, bgOff: d.bgOff || state.bgOff, route: d.route || [] };
+  }
+  setMode(state.mode);
+  document.fonts.load(font(100)).then(draw, draw);
+  draw();
+}
+window.claude?.hot?.snapshot?.(snap);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? {});
+}
+</script>
+</body>
+</html>
